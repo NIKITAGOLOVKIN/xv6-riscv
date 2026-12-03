@@ -23,6 +23,10 @@ main(void)
   dup(0); // stdout
   dup(0); // stderr
 
+  mknod("null", PSEUDO, MINOR_NULL);
+  mknod("zero", PSEUDO, MINOR_ZERO);
+  mknod("nullstat", PSEUDO, MINOR_NULLSTAT);
+
   for (;;) {
     printf("init: starting sh\n");
     pid = fork();
