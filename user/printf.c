@@ -13,10 +13,10 @@ putc(int fd, char c)
 }
 
 static void
-printint(int fd, long long xx, int base, int sgn)
+printint(int fd, long long xx, int base, int sgn, int width, char pad)
 {
   char buf[20];
-  int i, neg;
+  int i, neg, len;
   unsigned long long x;
 
   neg = 0;
@@ -34,6 +34,11 @@ printint(int fd, long long xx, int base, int sgn)
   if (neg)
     buf[i++] = '-';
 
+  len = i;
+  while (len < width) {
+    putc(fd, pad);
+    len++;
+  }
   while (--i >= 0)
     putc(fd, buf[i]);
 }
@@ -48,7 +53,6 @@ printptr(int fd, uint64 x)
     putc(fd, digits[x >> (sizeof(uint64) * 8 - 4)]);
 }
 
-// Print to the given fd. Only understands %d, %x, %p, %c, %s.
 void
 vprintf(int fd, const char *fmt, va_list ap)
 {
@@ -65,34 +69,48 @@ vprintf(int fd, const char *fmt, va_list ap)
         putc(fd, c0);
       }
     } else if (state == '%') {
+      int width = 0;
+      char pad = ' ';
+
+      if (c0 == '0') {
+        pad = '0';
+        i++;
+        c0 = fmt[i] & 0xff;
+      }
+      while (c0 >= '0' && c0 <= '9') {
+        width = width * 10 + (c0 - '0');
+        i++;
+        c0 = fmt[i] & 0xff;
+      }
+
       c1 = c2 = 0;
       if (c0)
         c1 = fmt[i + 1] & 0xff;
       if (c1)
         c2 = fmt[i + 2] & 0xff;
       if (c0 == 'd') {
-        printint(fd, va_arg(ap, int), 10, 1);
+        printint(fd, va_arg(ap, int), 10, 1, width, pad);
       } else if (c0 == 'l' && c1 == 'd') {
-        printint(fd, va_arg(ap, uint64), 10, 1);
+        printint(fd, va_arg(ap, uint64), 10, 1, width, pad);
         i += 1;
       } else if (c0 == 'l' && c1 == 'l' && c2 == 'd') {
-        printint(fd, va_arg(ap, uint64), 10, 1);
+        printint(fd, va_arg(ap, uint64), 10, 1, width, pad);
         i += 2;
       } else if (c0 == 'u') {
-        printint(fd, va_arg(ap, uint32), 10, 0);
+        printint(fd, va_arg(ap, uint32), 10, 0, width, pad);
       } else if (c0 == 'l' && c1 == 'u') {
-        printint(fd, va_arg(ap, uint64), 10, 0);
+        printint(fd, va_arg(ap, uint64), 10, 0, width, pad);
         i += 1;
       } else if (c0 == 'l' && c1 == 'l' && c2 == 'u') {
-        printint(fd, va_arg(ap, uint64), 10, 0);
+        printint(fd, va_arg(ap, uint64), 10, 0, width, pad);
         i += 2;
       } else if (c0 == 'x') {
-        printint(fd, va_arg(ap, uint32), 16, 0);
+        printint(fd, va_arg(ap, uint32), 16, 0, width, pad);
       } else if (c0 == 'l' && c1 == 'x') {
-        printint(fd, va_arg(ap, uint64), 16, 0);
+        printint(fd, va_arg(ap, uint64), 16, 0, width, pad);
         i += 1;
       } else if (c0 == 'l' && c1 == 'l' && c2 == 'x') {
-        printint(fd, va_arg(ap, uint64), 16, 0);
+        printint(fd, va_arg(ap, uint64), 16, 0, width, pad);
         i += 2;
       } else if (c0 == 'p') {
         printptr(fd, va_arg(ap, uint64));
@@ -106,7 +124,6 @@ vprintf(int fd, const char *fmt, va_list ap)
       } else if (c0 == '%') {
         putc(fd, '%');
       } else {
-        // Unknown % sequence.  Print it to draw attention.
         putc(fd, '%');
         putc(fd, c0);
       }
