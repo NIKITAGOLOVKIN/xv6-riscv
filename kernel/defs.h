@@ -107,6 +107,9 @@ void            procdump(void);
 // pseudo.c
 void pseudoinit(void);
 
+// rtc.c
+void rtcinit(void);
+
 // swtch.S
 void            swtch(struct context*, struct context*);
 
