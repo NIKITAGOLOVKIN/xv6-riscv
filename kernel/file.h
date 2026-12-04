@@ -39,3 +39,8 @@ struct devsw {
 extern struct devsw devsw[];
 
 #define CONSOLE 1
+#define PSEUDO 2
+
+#define MINOR_NULL     0
+#define MINOR_ZERO     1
+#define MINOR_NULLSTAT 2
