@@ -12,6 +12,7 @@ main()
 {
   if (cpuid() == 0) {
     consoleinit();
+    pseudoinit();
     printkinit();
     printk("\n");
     printk("xv6 kernel is booting\n");
@@ -28,6 +29,7 @@ main()
     iinit();            // inode table
     fileinit();         // file table
     virtio_disk_init(); // emulated hard disk
+    rtcinit();          // RTC driver
     userinit();         // first user process
 
     __atomic_store_n(&started, 1, __ATOMIC_RELEASE);
