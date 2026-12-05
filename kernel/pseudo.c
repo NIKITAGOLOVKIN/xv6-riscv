@@ -10,7 +10,7 @@
 static struct spinlock nullstat_lock;
 static uint64 nullstat_count;
 
-const char zeros[512];
+static char zeros[512];
 
 static int
 pseudoread(int minor, int user_dst, uint64 dst, int n)
