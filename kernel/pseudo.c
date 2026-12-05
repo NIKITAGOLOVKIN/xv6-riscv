@@ -10,6 +10,8 @@
 static struct spinlock nullstat_lock;
 static uint64 nullstat_count;
 
+const char zeros[512];
+
 static int
 pseudoread(int minor, int user_dst, uint64 dst, int n)
 {
@@ -21,8 +23,6 @@ pseudoread(int minor, int user_dst, uint64 dst, int n)
     return 0;
 
   case MINOR_ZERO: {
-    char zeros[64];
-    memset(zeros, 0, sizeof(zeros));
     int tot = 0;
     while(tot < n){
       int m = n - tot;
